@@ -2129,113 +2129,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Connector:TestPoint"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0.762)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "TP"
-				(at 0 6.858 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "TestPoint"
-				(at 0 5.08 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 5.08 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "~"
-				(at 5.08 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "test point"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_keywords" "test point tp"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_fp_filters" "Pin* Test*"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "TestPoint_0_1"
-				(circle
-					(center 0 3.302)
-					(radius 0.762)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "TestPoint_1_1"
-				(pin passive line
-					(at 0 0 90)
-					(length 2.54)
-					(name "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "Connector:USB_C_Receptacle_USB2.0_16P"
 			(pin_names
 				(offset 1.016)
@@ -6735,7 +6628,7 @@
 		)
 		(uuid "69230fe7-b633-441f-8acc-d8d5748cd35c")
 	)
-	(text "VCAB requires an 4u7F Cap \nand an ESR of 0.1 to 0.2 Ohm\n(use eighter C213 oder C214 + R208)\n"
+	(text "VCAB requires an 4u7F Cap \nand an ESR of 0.1 to 0.2 Ohm\n(may connect C214 in parralel for lower esr)\n"
 		(exclude_from_sim no)
 		(at 278.892 154.178 0)
 		(effects
@@ -6906,12 +6799,6 @@
 		(uuid "2a9b86e7-8033-4d13-95c5-e8f49037ff59")
 	)
 	(junction
-		(at 101.6 243.84)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "37f67080-efbd-4368-9d23-69146b9f483c")
-	)
-	(junction
 		(at 218.44 241.3)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -7026,12 +6913,6 @@
 		(uuid "7d1d6a6b-428c-44c5-a0a5-e4eac44257ad")
 	)
 	(junction
-		(at 22.86 240.03)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "7f2a7d9e-2b45-46d0-93da-15bebd8117d7")
-	)
-	(junction
 		(at 308.61 48.26)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -7048,6 +6929,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "89d2b159-6fdd-4d2d-a3b1-c29c2b30eaaf")
+	)
+	(junction
+		(at 287.02 127)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "8e10264c-c22a-4276-be14-b8edfb72c66e")
 	)
 	(junction
 		(at 313.69 152.4)
@@ -7098,12 +6985,6 @@
 		(uuid "a2948b10-ab5e-4ae6-866c-9bc8ff5f66a8")
 	)
 	(junction
-		(at 287.02 127)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "a558cd1f-f42d-41b4-b7b5-9f802ecbd3ce")
-	)
-	(junction
 		(at 340.36 48.26)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -7120,6 +7001,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "ae402008-2ff7-46b5-9ae7-be9b0daacf5f")
+	)
+	(junction
+		(at 26.67 242.57)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "b9ec698b-ac29-4cb1-83e2-4d75b59d2dbd")
 	)
 	(junction
 		(at 270.51 80.01)
@@ -7158,12 +7045,6 @@
 		(uuid "cf5514ac-dabd-4e8e-8ae9-6eaf842a365f")
 	)
 	(junction
-		(at 110.49 246.38)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "d01456cd-26f6-4c33-bd3e-ef41acb0c135")
-	)
-	(junction
 		(at 261.62 219.71)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -7174,12 +7055,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "e24ee13b-62c0-4cee-b42d-930520943b5c")
-	)
-	(junction
-		(at 22.86 250.19)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "e367e34b-5ec5-4af4-a3ae-a5be7f52181b")
 	)
 	(junction
 		(at 321.31 48.26)
@@ -7599,26 +7474,6 @@
 	)
 	(wire
 		(pts
-			(xy 22.86 252.73) (xy 22.86 250.19)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "23994d0d-e82e-4f78-adf0-18417013efd3")
-	)
-	(wire
-		(pts
-			(xy 22.86 247.65) (xy 22.86 250.19)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "24e6da88-1e1d-441b-b218-6f9608e19b56")
-	)
-	(wire
-		(pts
 			(xy 336.55 106.68) (xy 334.01 106.68)
 		)
 		(stroke
@@ -7779,6 +7634,16 @@
 	)
 	(wire
 		(pts
+			(xy 287.02 127) (xy 287.02 130.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "311808c8-ae03-4a48-88c0-86035b1b8a1b")
+	)
+	(wire
+		(pts
 			(xy 44.45 144.78) (xy 45.72 144.78)
 		)
 		(stroke
@@ -7829,16 +7694,6 @@
 	)
 	(wire
 		(pts
-			(xy 287.02 135.89) (xy 287.02 134.62)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "367859e5-1121-4184-affc-cd6fba11d25e")
-	)
-	(wire
-		(pts
 			(xy 257.81 73.66) (xy 293.37 73.66)
 		)
 		(stroke
@@ -7846,16 +7701,6 @@
 			(type default)
 		)
 		(uuid "3859132d-f26e-4eae-97ce-9733787217de")
-	)
-	(wire
-		(pts
-			(xy 22.86 240.03) (xy 26.67 240.03)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3a1895d8-b979-4385-b054-c8e134ecc380")
 	)
 	(wire
 		(pts
@@ -8006,6 +7851,16 @@
 			(type default)
 		)
 		(uuid "43fff85e-ee86-464e-b9f5-7fb225d8cd11")
+	)
+	(wire
+		(pts
+			(xy 278.13 130.81) (xy 278.13 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4426893e-1ba2-483d-aa45-f3e1b192d732")
 	)
 	(wire
 		(pts
@@ -8196,6 +8051,16 @@
 			(type default)
 		)
 		(uuid "5a2c5b73-f828-41d7-8291-ca56943ca55b")
+	)
+	(wire
+		(pts
+			(xy 278.13 127) (xy 287.02 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5a970667-36f9-4e6f-a80e-fcae6e33e8a0")
 	)
 	(wire
 		(pts
@@ -8577,16 +8442,6 @@
 		)
 		(uuid "7a20a1aa-d015-46ee-ae5f-883e8a92dda2")
 	)
-	(wire
-		(pts
-			(xy 101.6 243.84) (xy 138.43 243.84)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7c8ca7b7-3bf4-4c00-9ccf-b258b000f826")
-	)
 	(polyline
 		(pts
 			(xy 185.42 12.7) (xy 185.42 110.49)
@@ -8626,16 +8481,6 @@
 			(type default)
 		)
 		(uuid "7db5fc3e-da7d-40d7-801f-c717def69d7b")
-	)
-	(wire
-		(pts
-			(xy 110.49 246.38) (xy 138.43 246.38)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7ec5a985-80eb-4e09-ad95-840713975f82")
 	)
 	(wire
 		(pts
@@ -8919,7 +8764,7 @@
 	)
 	(wire
 		(pts
-			(xy 22.86 240.03) (xy 22.86 238.76)
+			(xy 26.67 240.03) (xy 26.67 242.57)
 		)
 		(stroke
 			(width 0)
@@ -8956,16 +8801,6 @@
 			(type default)
 		)
 		(uuid "9dbefc52-3041-43c9-a928-e436aeddabec")
-	)
-	(wire
-		(pts
-			(xy 278.13 127) (xy 287.02 127)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9e0318fe-9da7-4fcd-8c56-729788a8b2f9")
 	)
 	(wire
 		(pts
@@ -9219,7 +9054,7 @@
 	)
 	(wire
 		(pts
-			(xy 287.02 143.51) (xy 287.02 144.78)
+			(xy 287.02 138.43) (xy 287.02 144.78)
 		)
 		(stroke
 			(width 0)
@@ -9889,7 +9724,7 @@
 	)
 	(wire
 		(pts
-			(xy 22.86 250.19) (xy 44.45 250.19)
+			(xy 39.37 250.19) (xy 44.45 250.19)
 		)
 		(stroke
 			(width 0)
@@ -9899,7 +9734,7 @@
 	)
 	(wire
 		(pts
-			(xy 278.13 144.78) (xy 278.13 134.62)
+			(xy 278.13 144.78) (xy 278.13 138.43)
 		)
 		(stroke
 			(width 0)
@@ -9956,6 +9791,16 @@
 			(type default)
 		)
 		(uuid "f942c8e2-a26d-44b5-b014-0788dadde0f2")
+	)
+	(wire
+		(pts
+			(xy 26.67 242.57) (xy 26.67 247.65)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fa0dd295-fe26-4cdb-81c0-8f32f442cc2d")
 	)
 	(wire
 		(pts
@@ -10298,7 +10143,7 @@
 		(uuid "cf091d85-b3ac-4951-92f2-aafab3bfadae")
 	)
 	(label "STM32_VCAP"
-		(at 287.02 127 0)
+		(at 279.4 127 0)
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -10307,7 +10152,7 @@
 		)
 		(uuid "d55b7c58-0e46-4ce8-9da6-e06e0aa64486")
 	)
-	(label "BNO_PS0"
+	(label "BNO_PS1"
 		(at 38.1 247.65 0)
 		(effects
 			(font
@@ -10423,7 +10268,7 @@
 	)
 	(global_label "BNO_WAKE"
 		(shape input)
-		(at 22.86 252.73 270)
+		(at 39.37 250.19 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10433,7 +10278,7 @@
 		)
 		(uuid "0aed4b75-f010-4e37-abd0-9e9bb2e0c869")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 22.86 265.5728 90)
+			(at 26.5272 250.19 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13650,75 +13495,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:R")
-		(at 287.02 139.7 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp yes)
-		(uuid "23411b32-08a9-40e3-8d35-2db30cea7e1e")
-		(property "Reference" "R208"
-			(at 280.416 138.43 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "0.1R"
-			(at 280.416 140.97 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "MYFootprints:0402_1005Metric_Pad0.74x0.62mm_HandSolder"
-			(at 285.242 139.7 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 287.02 139.7 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 287.02 139.7 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "2"
-			(uuid "4e02901b-9a01-4e69-b10f-8b43a4fc42fc")
-		)
-		(pin "1"
-			(uuid "23d10250-3228-4ae7-bc49-13f0f094e700")
-		)
-		(instances
-			(project "IMU_Extendor_Board"
-				(path "/effff077-6e0b-4a2d-9282-c9fe7b3d0f61"
-					(reference "R208")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GNDD")
 		(at 241.3 228.6 0)
 		(unit 1)
@@ -15392,7 +15168,7 @@
 	)
 	(symbol
 		(lib_id "power:+3.3V")
-		(at 22.86 238.76 0)
+		(at 26.67 242.57 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -15400,7 +15176,7 @@
 		(dnp no)
 		(uuid "42665053-ef02-4cf8-91e0-04fb36111d41")
 		(property "Reference" "#PWR046"
-			(at 22.86 242.57 0)
+			(at 26.67 246.38 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -15409,7 +15185,7 @@
 			)
 		)
 		(property "Value" "+3.3V"
-			(at 22.86 235.204 0)
+			(at 26.67 239.014 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -15417,7 +15193,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 22.86 238.76 0)
+			(at 26.67 242.57 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -15426,7 +15202,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 22.86 238.76 0)
+			(at 26.67 242.57 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -15435,7 +15211,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
-			(at 22.86 238.76 0)
+			(at 26.67 242.57 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17148,77 +16924,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:R")
-		(at 26.67 243.84 180)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "84c5369b-ec79-424e-a67e-1b5a965ac835")
-		(property "Reference" "R408"
-			(at 33.528 246.38 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "10k"
-			(at 31.496 242.57 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "MYFootprints:0402_1005Metric_Pad0.74x0.62mm_HandSolder"
-			(at 28.448 243.84 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 26.67 243.84 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 26.67 243.84 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "2"
-			(uuid "e73b8c5b-d416-4760-89c4-5ff2269f1e22")
-		)
-		(pin "1"
-			(uuid "16c59b38-7d7e-4afb-9bad-928d423005fc")
-		)
-		(instances
-			(project "IMU_Extendor_Board"
-				(path "/effff077-6e0b-4a2d-9282-c9fe7b3d0f61"
-					(reference "R408")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:C")
-		(at 287.02 130.81 0)
+		(at 287.02 134.62 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -17226,7 +16933,7 @@
 		(dnp yes)
 		(uuid "8a3fb2ba-142f-4c03-81db-f13c0c121713")
 		(property "Reference" "C214"
-			(at 288.036 128.27 0)
+			(at 288.036 132.08 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17235,7 +16942,7 @@
 			)
 		)
 		(property "Value" "4u7"
-			(at 287.782 133.858 0)
+			(at 287.782 137.668 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17244,7 +16951,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
-			(at 287.9852 134.62 0)
+			(at 287.9852 138.43 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17253,7 +16960,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 287.02 130.81 0)
+			(at 287.02 134.62 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17262,7 +16969,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 287.02 130.81 0)
+			(at 287.02 134.62 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -19524,7 +19231,8 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 278.13 130.81 0)
+		(at 278.13 134.62 0)
+		(mirror y)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -19532,7 +19240,7 @@
 		(dnp no)
 		(uuid "cdf97d68-c32a-4cb4-b0b1-273b726d7a9c")
 		(property "Reference" "C213"
-			(at 279.146 128.27 0)
+			(at 277.114 132.08 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -19540,8 +19248,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "DNP"
-			(at 278.892 133.858 0)
+		(property "Value" "4u7"
+			(at 277.368 137.668 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -19550,7 +19258,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
-			(at 279.0952 134.62 0)
+			(at 277.1648 138.43 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -19559,7 +19267,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 278.13 130.81 0)
+			(at 278.13 134.62 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -19568,7 +19276,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 278.13 130.81 0)
+			(at 278.13 134.62 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -19586,74 +19294,6 @@
 			(project "IMU_Extendor_Board"
 				(path "/effff077-6e0b-4a2d-9282-c9fe7b3d0f61"
 					(reference "C213")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 138.43 246.38 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "ceb6a5d8-e771-43b2-a47f-037f2c822637")
-		(property "Reference" "TP101"
-			(at 143.51 245.1099 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "TestPoint"
-			(at 143.51 247.6499 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_1.0x1.0mm"
-			(at 138.43 251.46 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 138.43 251.46 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "test point"
-			(at 138.43 246.38 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "53700404-befd-4ad1-8cbd-c659984bb91b")
-		)
-		(instances
-			(project ""
-				(path "/effff077-6e0b-4a2d-9282-c9fe7b3d0f61"
-					(reference "TP101")
 					(unit 1)
 				)
 			)
@@ -20085,74 +19725,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 138.43 243.84 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "da2f0f99-f0f6-49de-bda5-3dbc95ec2f37")
-		(property "Reference" "TP102"
-			(at 143.51 242.5699 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "TestPoint"
-			(at 143.51 245.1099 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_1.0x1.0mm"
-			(at 138.43 248.92 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 138.43 248.92 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "test point"
-			(at 138.43 243.84 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "a0b395d9-9b5c-4cc9-afcc-23e09120519b")
-		)
-		(instances
-			(project "IMU_Extendor_Board"
-				(path "/effff077-6e0b-4a2d-9282-c9fe7b3d0f61"
-					(reference "TP102")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:C")
 		(at 97.79 219.71 90)
 		(unit 1)
@@ -20420,75 +19992,6 @@
 			(project "IMU_Extendor_Board"
 				(path "/effff077-6e0b-4a2d-9282-c9fe7b3d0f61"
 					(reference "R101")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 22.86 243.84 180)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "dfb20a54-b6d7-4f0f-94d4-18995b96c4ce")
-		(property "Reference" "R407"
-			(at 21.082 245.11 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "10k"
-			(at 21.082 242.57 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "MYFootprints:0402_1005Metric_Pad0.74x0.62mm_HandSolder"
-			(at 24.638 243.84 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 22.86 243.84 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 22.86 243.84 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "2"
-			(uuid "2494f6b5-dced-4c97-b33e-31ae8d678b0d")
-		)
-		(pin "1"
-			(uuid "0361b6df-04da-4188-8b00-d6a814492296")
-		)
-		(instances
-			(project "IMU_Extendor_Board"
-				(path "/effff077-6e0b-4a2d-9282-c9fe7b3d0f61"
-					(reference "R407")
 					(unit 1)
 				)
 			)
