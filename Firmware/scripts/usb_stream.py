@@ -2,7 +2,7 @@
 """USB-CDC Binär-Frame-Decoder für die Raccoon-Calibration-Board.
 
 Verbindet sich mit /dev/ttyACM* (Default) und parst den binären Stream
-vom STM32 (ICM-42688-P + PAA5100).  Synct auf das 0xA5-SYNC-Byte,
+vom STM32 (ICM-42688-P + BNO08x + PAA5100).  Synct auf das 0xA5-SYNC-Byte,
 verifiziert CRC-8/SMBUS, dekodiert in physikalische Einheiten und gibt
 sie zeilenweise auf stdout aus.
 
@@ -35,9 +35,20 @@ except ImportError:
 SYNC          = 0xA5
 TYPE_ICM      = 0x01
 TYPE_PAA      = 0x02
+TYPE_BNO        = 0x07
+TYPE_BNO_ORIENT = 0x08
+TYPE_BNO_STATUS = 0x09
 
-PAYLOAD_LEN = {TYPE_ICM: 14, TYPE_PAA: 10}
-TYPE_NAMES  = {TYPE_ICM: "ICM", TYPE_PAA: "PAA"}
+# Alle Typen aus framing.h, damit auch nicht angezeigte Frames sauber
+# übersprungen werden statt als Resync zu zählen.
+PAYLOAD_LEN = {
+    TYPE_ICM: 14, TYPE_PAA: 10,
+    0x03: 20,  # STATUS
+    0x04: 21,  # PAA_CAL
+    0x05: 41,  # ORIENTATION
+    0x06: 8,   # PAA_ACC
+    TYPE_BNO: 14, TYPE_BNO_ORIENT: 17, TYPE_BNO_STATUS: 24,
+}
 
 # Scaling exakt aus icm42688p.c — bei Änderung dort hier mitführen.
 ICM_GYRO_LSB_PER_DPS = 16.384
@@ -100,6 +111,47 @@ class PaaSample:
         )
 
 
+@dataclass
+class BnoSample:
+    """Gleiche Skalierung wie ICM; accuracy 0 (unreliable) .. 3 (high)."""
+    t_ms: int
+    ax_g: float; ay_g: float; az_g: float
+    gx_dps: float; gy_dps: float; gz_dps: float
+    accel_acc: int; gyro_acc: int
+
+    @classmethod
+    def parse(cls, t_ms: int, payload: bytes) -> "BnoSample":
+        *raw, accel_acc, gyro_acc = struct.unpack("<6h2B", payload)
+        return cls(t_ms,
+                   *(v / ICM_ACCEL_LSB_PER_G for v in raw[:3]),
+                   *(v / ICM_GYRO_LSB_PER_DPS for v in raw[3:]),
+                   accel_acc, gyro_acc)
+
+
+@dataclass
+class BnoOrientation:
+    t_ms: int
+    qw: float; qx: float; qy: float; qz: float
+    accuracy: int
+
+    @classmethod
+    def parse(cls, t_ms: int, payload: bytes) -> "BnoOrientation":
+        return cls(t_ms, *struct.unpack("<4fB", payload))
+
+
+@dataclass
+class BnoStatus:
+    t_ms: int
+    status: int; stage: int; attempts: int; int_asserted: int
+    samples: int; int_edges: int; packets: int
+    int_ms: int; resets: int
+    first_read: bytes
+
+    @classmethod
+    def parse(cls, t_ms: int, payload: bytes) -> "BnoStatus":
+        return cls(t_ms, *struct.unpack("<bbBBIIIHH4s", payload))
+
+
 class FrameDecoder:
     """Stream-Decoder mit Resync.  Füttere `feed(bytes)`, hol Frames aus
     dem Generator."""
@@ -158,6 +210,12 @@ class FrameDecoder:
                 yield IcmSample.parse(t_ms, payload)
             elif type_ == TYPE_PAA:
                 yield PaaSample.parse(t_ms, payload)
+            elif type_ == TYPE_BNO:
+                yield BnoSample.parse(t_ms, payload)
+            elif type_ == TYPE_BNO_ORIENT:
+                yield BnoOrientation.parse(t_ms, payload)
+            elif type_ == TYPE_BNO_STATUS:
+                yield BnoStatus.parse(t_ms, payload)
 
 
 def autodetect_port() -> str | None:
@@ -177,7 +235,7 @@ def main():
     ap.add_argument("--port", help="serielle Schnittstelle (auto-detect wenn weggelassen)")
     ap.add_argument("--baud", type=int, default=921600,
                     help="ignoriert von CDC, dient nur dem pyserial-API (Default 921600)")
-    ap.add_argument("--csv", help="zusätzlich CSV-Log schreiben (kombiniert ICM+PAA)")
+    ap.add_argument("--csv", help="zusätzlich CSV-Log schreiben (kombiniert ICM+PAA+BNO)")
     ap.add_argument("--stats", action="store_true",
                     help="nur Statistik (Rate, Drops, CRC-Errors) anzeigen, keine Samples")
     ap.add_argument("--max-samples", type=int, default=0,
@@ -205,10 +263,13 @@ def main():
             "gx_dps", "gy_dps", "gz_dps",
             "temp_c",
             "paa_dx", "paa_dy", "paa_squal", "paa_shutter", "paa_motion",
+            "qw", "qx", "qy", "qz",
         ])
 
     icm_count = 0
     paa_count = 0
+    bno_count = 0
+    bno_status = None
     t_start = time.monotonic()
     t_last_stats = t_start
 
@@ -232,6 +293,29 @@ def main():
                                 f.temp_c,
                                 "", "", "", "", "",
                             ])
+                    elif isinstance(f, BnoSample):
+                        bno_count += 1
+                        if not args.stats:
+                            print(f"BNO t={f.t_ms:>8} ms  "
+                                  f"a=({f.ax_g:+.3f},{f.ay_g:+.3f},{f.az_g:+.3f}) g  "
+                                  f"g=({f.gx_dps:+7.2f},{f.gy_dps:+7.2f},{f.gz_dps:+7.2f}) dps  "
+                                  f"acc={f.accel_acc}/{f.gyro_acc}")
+                        if csv_writer:
+                            csv_writer.writerow([
+                                "BNO", f.t_ms,
+                                f.ax_g, f.ay_g, f.az_g,
+                                f.gx_dps, f.gy_dps, f.gz_dps,
+                            ])
+                    elif isinstance(f, BnoOrientation):
+                        if not args.stats:
+                            print(f"BNQ t={f.t_ms:>8} ms  "
+                                  f"q=({f.qw:+.4f},{f.qx:+.4f},{f.qy:+.4f},{f.qz:+.4f})  "
+                                  f"acc={f.accuracy}")
+                        if csv_writer:
+                            csv_writer.writerow(["BNQ", f.t_ms] + [""] * 12
+                                                + [f.qw, f.qx, f.qy, f.qz])
+                    elif isinstance(f, BnoStatus):
+                        bno_status = f
                     else:  # PaaSample
                         paa_count += 1
                         if not args.stats:
@@ -254,11 +338,14 @@ def main():
                 dt = now - t_start
                 print(f"# stats: ICM={icm_count} ({icm_count/dt:6.1f} Hz)  "
                       f"PAA={paa_count} ({paa_count/dt:6.1f} Hz)  "
+                      f"BNO={bno_count} ({bno_count/dt:6.1f} Hz)  "
                       f"frames_ok={decoder.frames_ok}  "
                       f"crc_err={decoder.crc_errors}  "
                       f"resyncs={decoder.resyncs}  "
                       f"bytes={decoder.bytes_seen}",
                       file=sys.stderr)
+                if bno_status and bno_status.status != 0:
+                    print(f"# BNO antwortet nicht: {bno_status}", file=sys.stderr)
                 t_last_stats = now
 
     except KeyboardInterrupt:
@@ -266,7 +353,7 @@ def main():
     finally:
         dt = time.monotonic() - t_start
         print(f"\n# final: {decoder.frames_ok} frames in {dt:.1f}s  "
-              f"(ICM {icm_count/dt:.1f} Hz, PAA {paa_count/dt:.1f} Hz)  "
+              f"(ICM {icm_count/dt:.1f} Hz, PAA {paa_count/dt:.1f} Hz, BNO {bno_count/dt:.1f} Hz)  "
               f"crc_err={decoder.crc_errors}  resyncs={decoder.resyncs}",
               file=sys.stderr)
         if csv_fh:

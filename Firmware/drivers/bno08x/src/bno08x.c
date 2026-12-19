@@ -10,6 +10,7 @@
 #include "sh2.h"
 #include "sh2_hal.h"
 #include "sh2_err.h"
+#include "sh2_SensorValue.h"
 
 extern SPI_HandleTypeDef hspi1;
 
@@ -19,7 +20,6 @@ extern SPI_HandleTypeDef hspi1;
  * ignoriert. */
 volatile int      g_bno_stage           = 0;
 volatile int      g_sh2_open_rc         = 0xCAFE;
-volatile int      g_sh2_prodids_rc      = 0xCAFE;
 volatile uint8_t  g_int_after_reset     = 0xFF;
 volatile uint32_t g_int_ms_to_assert    = 0;
 volatile uint32_t g_read_calls          = 0;
@@ -56,6 +56,12 @@ volatile uint16_t g_real_pkt_len         = 0;
  * Advertise.  Wir warten daher nach INT nur minimal, damit die SH2-Lib
  * gleich liest. */
 #define BNO_BOOT_DELAY_MS   1u
+/* So lange wird ein SHTP-Write wiederholt.  Die sh2-Lib selbst wiederholt
+ * endlos, solange write() 0 liefert — ein Chip der INT dauerhaft low hält
+ * würde sonst die ganze Firmware anhalten. */
+#define BNO_WRITE_TIMEOUT_MS 200u
+/* Wartezeit auf das erste Sample nach dem Aktivieren der Reports. */
+#define BNO_FIRST_SAMPLE_MS 1000u
 
 static inline void cs_low(void)    { HAL_GPIO_WritePin(BNO_CS1_GPIO_Port,  BNO_CS1_Pin,  GPIO_PIN_RESET); }
 static inline void cs_high(void)   { HAL_GPIO_WritePin(BNO_CS1_GPIO_Port,  BNO_CS1_Pin,  GPIO_PIN_SET); }
@@ -160,11 +166,11 @@ static int hal_read(sh2_Hal_t *self, uint8_t *pBuf, unsigned len, uint32_t *t_us
     g_read_calls++;
     *t_us = HAL_GetTick() * 1000u;
 
-    /* Bevorzugt: nur dann lesen wenn INT asserted ist. Wenn INT tot ist
-     * (HW-Defekt-Verdacht), nach 50 Calls trotzdem polled-read versuchen,
+    /* Nur lesen wenn INT asserted ist.  Kam noch nie eine INT-Flanke
+     * (HW-Defekt-Verdacht), jeden 64. Call trotzdem polled-read versuchen,
      * damit der SH2-Stack zumindest eine Chance hat. */
     bool int_now = int_asserted();
-    if (!int_now && (g_read_calls % 64) != 0) {
+    if (!int_now && (g_exti4_falling_count != 0 || (g_read_calls % 64) != 0)) {
         g_read_skip_int_high++;
         return 0;
     }
@@ -237,15 +243,30 @@ static int hal_read(sh2_Hal_t *self, uint8_t *pBuf, unsigned len, uint32_t *t_us
     return (int)pkt_len;
 }
 
+static bool     s_write_pending;
+static uint32_t s_write_start;
+
+/* "Nochmal versuchen" (0) bis BNO_WRITE_TIMEOUT_MS, danach Abbruch (<0). */
+static int write_retry(void)
+{
+    if ((HAL_GetTick() - s_write_start) < BNO_WRITE_TIMEOUT_MS) return 0;
+    s_write_pending = false;
+    return SH2_ERR_TIMEOUT;
+}
+
 static int hal_write(sh2_Hal_t *self, uint8_t *pBuf, unsigned len)
 {
     (void)self;
-    if (len == 0 || len > sizeof(s_rx_dump)) return 0;
+    if (len == 0 || len > sizeof(s_rx_dump)) return SH2_ERR_BAD_PARAM;
 
     g_write_calls++;
+    if (!s_write_pending) {
+        s_write_pending = true;
+        s_write_start   = HAL_GetTick();
+    }
 
     /* Wenn INT asserted ist, hat der Chip noch was zu senden — erst lesen. */
-    if (int_asserted()) { g_write_int_gated++; return 0; }
+    if (int_asserted()) { g_write_int_gated++; return write_retry(); }
 
     /* WAKE/PS0 als Wake-Request, kurzes Timeout-Warten auf INT. */
     wake_low();
@@ -260,10 +281,11 @@ static int hal_write(sh2_Hal_t *self, uint8_t *pBuf, unsigned len)
     cs_high();
     if (st == HAL_OK) {
         g_writes_ok++;
+        s_write_pending = false;
         return (int)len;
     }
     g_write_spi_fail++;
-    return 0;
+    return write_retry();
 }
 
 static uint32_t hal_getTimeUs(sh2_Hal_t *self)
@@ -300,29 +322,164 @@ static void event_cb(void *cookie, sh2_AsyncEvent_t *ev)
     if (ev->eventId == SH2_RESET) { s_reset_seen = true; g_reset_events++; }
 }
 
+/* ── Sensor-Reports ───────────────────────────────────────────────────── */
+
+#define RAD_TO_DPS   57.29577951f
+#define MS2_TO_G     (1.0f / 9.80665f)
+
+/* Game Rotation Vector = Accel+Gyro ohne Magnetometer, also direkt
+ * vergleichbar mit der 6-Achs-Fusion des ICM. */
+static const sh2_SensorId_t REPORTS[] = {
+    SH2_ACCELEROMETER,
+    SH2_GYROSCOPE_CALIBRATED,
+    SH2_GAME_ROTATION_VECTOR,
+};
+#define NUM_REPORTS (sizeof(REPORTS) / sizeof(REPORTS[0]))
+
+static bool          s_open;
+static bno08x_imu_t  s_imu;
+static bno08x_quat_t s_quat;
+static bool          s_imu_new;
+static bool          s_quat_new;
+volatile uint32_t    g_bno_sample_count = 0;
+
+/* Läuft im Main-Loop-Kontext (aus sh2_service heraus). */
+static void sensor_cb(void *cookie, sh2_SensorEvent_t *ev)
+{
+    (void)cookie;
+    sh2_SensorValue_t v;
+    if (sh2_decodeSensorEvent(&v, ev) != SH2_OK) return;
+    const uint8_t accuracy = v.status & 0x03u;
+
+    switch (v.sensorId) {
+    case SH2_ACCELEROMETER:
+        s_imu.ax_g = v.un.accelerometer.x * MS2_TO_G;
+        s_imu.ay_g = v.un.accelerometer.y * MS2_TO_G;
+        s_imu.az_g = v.un.accelerometer.z * MS2_TO_G;
+        s_imu.accel_accuracy = accuracy;
+        break;
+    case SH2_GYROSCOPE_CALIBRATED:
+        s_imu.gx_dps = v.un.gyroscope.x * RAD_TO_DPS;
+        s_imu.gy_dps = v.un.gyroscope.y * RAD_TO_DPS;
+        s_imu.gz_dps = v.un.gyroscope.z * RAD_TO_DPS;
+        s_imu.gyro_accuracy = accuracy;
+        s_imu_new = true;   /* der Gyro taktet das kombinierte Sample */
+        break;
+    case SH2_GAME_ROTATION_VECTOR:
+        s_quat.w = v.un.gameRotationVector.real;
+        s_quat.x = v.un.gameRotationVector.i;
+        s_quat.y = v.un.gameRotationVector.j;
+        s_quat.z = v.un.gameRotationVector.k;
+        s_quat.accuracy = accuracy;
+        s_quat_new = true;
+        break;
+    default:
+        return;
+    }
+    g_bno_sample_count++;
+}
+
+static int enable_reports(void)
+{
+    for (unsigned i = 0; i < NUM_REPORTS; i++) {
+        sh2_SensorConfig_t cfg = {0};
+        cfg.reportInterval_us = BNO08X_REPORT_INTERVAL_US;
+        int rc = sh2_setSensorConfig(REPORTS[i], &cfg);
+        if (rc != SH2_OK) return rc;
+    }
+    return SH2_OK;
+}
+
+static bno08x_status_t init_failed(bno08x_status_t st, int stage)
+{
+    /* Gibt die (einzige) SHTP-Instanz frei und hält den Chip im Reset —
+     * ohne close schlägt jedes weitere sh2_open fehl. */
+    if (s_open) sh2_close();
+    s_open = false;
+    g_bno_stage = stage;
+    return st;
+}
+
 bno08x_status_t bno08x_init(void)
 {
-    g_bno_stage = 1;
+    if (s_open) { sh2_close(); s_open = false; }
+    g_bno_stage     = 1;
+    s_reset_seen    = false;
+    s_write_pending = false;
+    s_imu_new = s_quat_new = false;
+
+    const uint32_t packets_before = g_reads_with_data;
     int rc = sh2_open(&s_hal, event_cb, NULL);
     g_sh2_open_rc = rc;
-    if (rc != SH2_OK) {
-        return BNO08X_ERR_IO;
+    if (rc != SH2_OK) return init_failed(BNO08X_ERR_IO, -20);
+    s_open = true;
+
+    /* Kein einziges SHTP-Paket → Chip antwortet nicht. */
+    if (g_reads_with_data == packets_before) {
+        return init_failed(BNO08X_ERR_TIMEOUT, -21);
     }
     g_bno_stage = s_reset_seen ? 21 : 20;
 
-    sh2_ProductIds_t ids;
-    memset(&ids, 0, sizeof(ids));
-    rc = sh2_getProdIds(&ids);
-    g_sh2_prodids_rc = rc;
-    if (rc != SH2_OK || ids.numEntries == 0) {
-        return BNO08X_ERR_PROTO;
+    /* Bewusst kein sh2_getProdIds(): die Operation hat in der sh2-Lib kein
+     * Timeout und hängt bei einem halb-defekten Chip für immer.  Ob der BNO
+     * wirklich läuft, zeigt das erste eintreffende Sample ohnehin besser. */
+    (void)sh2_setSensorCallback(sensor_cb, NULL);
+    s_reset_seen = false;
+    if (enable_reports() != SH2_OK) return init_failed(BNO08X_ERR_PROTO, -22);
+    g_bno_stage = 22;
+
+    const uint32_t samples_before = g_bno_sample_count;
+    const uint32_t t0 = HAL_GetTick();
+    while (g_bno_sample_count == samples_before) {
+        if ((HAL_GetTick() - t0) > BNO_FIRST_SAMPLE_MS) {
+            return init_failed(BNO08X_ERR_TIMEOUT, -23);
+        }
+        bno08x_service();
     }
     g_bno_stage = 30;
     return BNO08X_OK;
 }
 
-bno08x_status_t bno08x_read_quat(bno08x_quat_t *out)
+void bno08x_service(void)
 {
-    (void)out;
-    return BNO08X_ERR_IO;
+    if (!s_open) return;
+
+    /* Nach einem Chip-Reset sind alle Reports aus — neu aktivieren. */
+    if (s_reset_seen) {
+        s_reset_seen = false;
+        (void)enable_reports();
+    }
+    /* Höchstens ein paar Pakete pro Aufruf, damit der Loop nie hängt. */
+    for (unsigned i = 0; i < 4u; i++) {
+        sh2_service();
+        if (!int_asserted()) break;
+    }
+}
+
+bool bno08x_read_imu(bno08x_imu_t *out)
+{
+    if (!s_imu_new) return false;
+    s_imu_new = false;
+    *out = s_imu;
+    return true;
+}
+
+bool bno08x_read_quat(bno08x_quat_t *out)
+{
+    if (!s_quat_new) return false;
+    s_quat_new = false;
+    *out = s_quat;
+    return true;
+}
+
+void bno08x_get_diag(bno08x_diag_t *out)
+{
+    out->stage        = (int8_t)g_bno_stage;
+    out->int_asserted = int_asserted();
+    out->samples      = g_bno_sample_count;
+    out->int_edges    = g_exti4_falling_count;
+    out->packets      = g_reads_with_data;
+    out->int_ms       = (uint16_t)g_int_ms_to_assert;
+    out->resets       = (uint16_t)g_reset_events;
+    for (unsigned i = 0; i < 4u; i++) out->first_read[i] = g_first_read_buf[i];
 }

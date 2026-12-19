@@ -48,6 +48,13 @@
  * Stand und nimmt die Differenz → netto-Verschiebung in Counts. */
 #define FRAME_TYPE_PAA_ACC     0x06u
 
+/* BNO08x — Firmware → Host, je 100 Hz (STATUS 1 Hz).  BNO hat denselben
+ * Aufbau und dieselbe Skalierung wie ICM, nur stehen statt der Temperatur
+ * die Accuracy-Bytes am Ende. */
+#define FRAME_TYPE_BNO             0x07u
+#define FRAME_TYPE_BNO_ORIENTATION 0x08u
+#define FRAME_TYPE_BNO_STATUS      0x09u
+
 /* Host → Firmware Command-Frames.  Selbes Wire-Format (SYNC/TYPE/LEN/
  * T_MS/CRC), T_MS wird vom Host gesetzt und ignoriert. */
 #define FRAME_TYPE_CMD_SET_PAA_CAL  0x10u
@@ -86,6 +93,26 @@
  *   +40  uint8    flags  (bit0 = at_rest, bit1 = bias_persisted)
  *   100 Hz × 41 B = 4.1 KB/s — auf USB-FS gut vertretbar. */
 #define FRAME_PAYLOAD_ORIENTATION 41u
+
+/* BNO payload: ax,ay,az, gx,gy,gz (int16, LSB wie ICM) +
+ *              accel_accuracy (u8) + gyro_accuracy (u8) = 14 B
+ *              accuracy: 0 = unreliable .. 3 = high */
+#define FRAME_PAYLOAD_BNO 14u
+/* BNO_ORIENTATION payload: qw,qx,qy,qz (f32, Game Rotation Vector — ohne
+ *                          Magnetometer) + accuracy (u8) = 17 B */
+#define FRAME_PAYLOAD_BNO_ORIENTATION 17u
+/* BNO_STATUS payload (24 B):
+ *   +0  int8   status        (bno08x_status_t, 0 = OK)
+ *   +1  int8   stage         (30 = läuft, negativ = Fehlerstelle im Init)
+ *   +2  uint8  init_attempts
+ *   +3  uint8  int_asserted  (INT-Pin gerade low?)
+ *   +4  uint32 sample_count
+ *   +8  uint32 int_edges     (fallende Flanken am INT-Pin)
+ *   +12 uint32 spi_packets
+ *   +16 uint16 int_ms        (Reset → INT low, 0 = kam nie)
+ *   +18 uint16 resets
+ *   +20 uint8  first_read[4] (erste vom BNO gelesene SPI-Bytes) */
+#define FRAME_PAYLOAD_BNO_STATUS 24u
 
 /* Commands ohne Payload (Trigger). */
 #define FRAME_PAYLOAD_CMD_NONE 0u
